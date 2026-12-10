@@ -1,0 +1,157 @@
+{
+  "version": 3,
+  "selectors": {
+    "messages": {
+      "probe": "[data-wah-main]",
+      "rules": [
+        {
+          "scope": "[data-wah-main] .message-in"
+        },
+        {
+          "scope": "[data-wah-main] .message-out"
+        },
+        {
+          "scope": "[data-wah-main] [data-id]:not(.message-in):not(.message-out):not(:has(.message-in, .message-out))"
+        },
+        {
+          "scope": "[data-wah-main] [role=\"row\"]:not(:has(.message-in, .message-out, [data-id]))"
+        }
+      ]
+    },
+    "contacts": {
+      "probe": "#pane-side [role=\"listitem\"], #pane-side [role=\"row\"], #pane-side [data-testid=\"cell-frame-container\"]",
+      "rules": [
+        {
+          "scope": "#pane-side [role=\"listitem\"]",
+          "targets": [
+            "span[title]",
+            "[data-testid=\"cell-frame-title\"]"
+          ]
+        },
+        {
+          "scope": "#pane-side [role=\"row\"]",
+          "targets": [
+            "span[title]",
+            "[data-testid=\"cell-frame-title\"]"
+          ]
+        },
+        {
+          "scope": "#pane-side [data-testid=\"cell-frame-container\"]",
+          "targets": [
+            "span[title]",
+            "[data-testid=\"cell-frame-title\"]"
+          ]
+        }
+      ]
+    },
+    "previews": {
+      "probe": "#pane-side [role=\"listitem\"], #pane-side [role=\"row\"], #pane-side [data-testid=\"cell-frame-container\"]",
+      "rules": [
+        {
+          "scope": "#pane-side [role=\"listitem\"]",
+          "targets": [
+            "[data-testid=\"cell-frame-secondary\"]",
+            "span[dir=\"ltr\"]"
+          ]
+        },
+        {
+          "scope": "#pane-side [role=\"row\"]",
+          "targets": [
+            "[data-testid=\"cell-frame-secondary\"]",
+            "span[dir=\"ltr\"]"
+          ]
+        },
+        {
+          "scope": "#pane-side [data-testid=\"cell-frame-container\"]",
+          "targets": [
+            "[data-testid=\"cell-frame-secondary\"]",
+            "span[dir=\"ltr\"]"
+          ]
+        }
+      ]
+    },
+    "avatars": {
+      "probe": "#pane-side [role=\"listitem\"], #pane-side [role=\"row\"], #pane-side [data-testid=\"cell-frame-container\"]",
+      "rules": [
+        {
+          "scope": "#pane-side [role=\"listitem\"]",
+          "targets": [
+            "img"
+          ]
+        },
+        {
+          "scope": "#pane-side [role=\"row\"]",
+          "targets": [
+            "img"
+          ]
+        },
+        {
+          "scope": "#pane-side [data-testid=\"cell-frame-container\"]",
+          "targets": [
+            "img"
+          ]
+        },
+        {
+          "scope": "[data-wah-header]",
+          "targets": [
+            "img"
+          ]
+        }
+      ]
+    },
+    "header": {
+      "probe": "[data-wah-header]",
+      "rules": [
+        {
+          "scope": "[data-wah-header]",
+          "targets": [
+            "span[title]",
+            "span[dir=\"auto\"]"
+          ]
+        }
+      ]
+    },
+    "media": {
+      "rules": [
+        {
+          "scope": "[data-wah-main] .message-in",
+          "targets": [
+            "img",
+            "video",
+            "canvas"
+          ]
+        },
+        {
+          "scope": "[data-wah-main] .message-out",
+          "targets": [
+            "img",
+            "video",
+            "canvas"
+          ]
+        },
+        {
+          "scope": "[data-wah-main] [data-id]",
+          "targets": [
+            "img",
+            "video",
+            "canvas"
+          ]
+        }
+      ]
+    }
+  },
+  "hooks": {
+    "hideOnline": [
+      "sendPresenceAvailable"
+    ],
+    "hideTyping": [
+      "sendChatStateComposing",
+      "sendChatStateRecording"
+    ],
+    "hideRead": [
+      "sendSeen",
+      "sendReadReceipt"
+    ]
+  },
+  "modules": "Presence|ChatState|Seen|Receipt"
+}

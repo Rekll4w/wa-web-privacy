@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>WA Web Privacy</title>
+<style>
+  :root {
+    --bg: #0b0d12; --card: #141824; --line: #222a3b; --text: #e8ecf4; --muted: #8a94a8;
+    --neon: #00f5d4; --neon-soft: rgba(0, 245, 212, .10); --neon-glow: rgba(0, 245, 212, .45);
+    --danger: #ff5c7a;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; width: 340px; max-height: 590px; overflow-y: auto; padding: 14px;
+    background: radial-gradient(120% 60% at 50% -10%, #17203a 0%, var(--bg) 60%);
+    color: var(--text); font: 13px/1.35 "Segoe UI", system-ui, sans-serif;
+  }
+  body::-webkit-scrollbar { width: 8px; }
+  body::-webkit-scrollbar-thumb { background: #2a3246; border-radius: 8px; }
+
+  /* ---------- Cabeçalho + botão liga/desliga ---------- */
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  header img { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 0 14px rgba(124, 92, 255, .35); }
+  .title { flex: 1; min-width: 0; }
+  .title h1 { margin: 0; font-size: 15px; letter-spacing: .2px; }
+  .title span { font-size: 11px; color: var(--muted); }
+  #state { font-weight: 700; color: var(--neon); }
+  body.off #state { color: var(--muted); }
+
+  #power {
+    width: 46px; height: 46px; border-radius: 50%; cursor: pointer; padding: 0;
+    display: grid; place-items: center; color: var(--neon); background: var(--card);
+    border: 2px solid var(--neon); box-shadow: 0 0 16px var(--neon-glow), inset 0 0 10px var(--neon-soft);
+    transition: all .2s ease;
+  }
+  #power svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+  #power:hover { transform: scale(1.07); box-shadow: 0 0 24px var(--neon-glow), inset 0 0 14px var(--neon-soft); }
+  #power:active { transform: scale(.96); }
+  body.off #power { color: var(--muted); border-color: #2f3850; box-shadow: none; }
+  body.off #power:hover { color: var(--neon); border-color: var(--neon); }
+
+  /* ---------- Cartões e linhas ---------- */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px; margin-bottom: 12px; }
+  .card h2 { margin: 2px 6px 8px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+  #opts { transition: opacity .2s, filter .2s; }
+  body.off #opts { opacity: .4; filter: grayscale(.7); pointer-events: none; }
+
+  .row {
+    position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 10px; margin: 2px 0; border-radius: 12px; border: 1px solid transparent; cursor: pointer;
+    transition: background .15s, border-color .15s, box-shadow .15s, color .15s;
+  }
+  .row:hover, .row:focus-within {
+    background: var(--neon-soft); border-color: var(--neon);
+    box-shadow: 0 0 14px var(--neon-glow), inset 0 0 8px var(--neon-soft); color: #fff;
+  }
+  .row input[type=checkbox] { position: absolute; opacity: 0; pointer-events: none; }
+
+  .sw { flex: none; width: 38px; height: 22px; border-radius: 999px; background: #2a3246; position: relative; transition: background .2s, box-shadow .2s; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #aeb8cc; transition: transform .2s, background .2s; }
+  input:checked + .sw { background: var(--neon); box-shadow: 0 0 10px var(--neon-glow); }
+  input:checked + .sw::after { transform: translateX(16px); background: #04201c; }
+
+  /* ---------- Controle de intensidade ---------- */
+  .range { display: flex; align-items: center; gap: 8px; }
+  .range b { width: 34px; text-align: right; color: var(--neon); font-weight: 600; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 110px; height: 6px; border-radius: 6px; background: #2a3246; outline: none; cursor: pointer; }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 10px var(--neon-glow);
+  }
+
+  /* ---------- Seletores ---------- */
+  input[type=url] {
+    width: 100%; padding: 9px 11px; margin: 2px 0 8px; border-radius: 12px; color: var(--text);
+    background: #0e121b; border: 1px solid var(--line); outline: none; font-size: 12px; transition: border-color .15s, box-shadow .15s;
+  }
+  input[type=url]:hover, input[type=url]:focus { border-color: var(--neon); box-shadow: 0 0 12px var(--neon-glow); }
+  input[type=url]::placeholder { color: #5d687e; }
+
+  button.action {
+    width: 100%; padding: 9px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 12.5px;
+    color: var(--neon); background: transparent; border: 1px solid var(--neon); transition: all .15s;
+  }
+  button.action:hover { background: var(--neon); color: #04201c; box-shadow: 0 0 18px var(--neon-glow); }
+
+  small { display: block; margin: 8px 4px 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
+  #warn { margin-top: 8px; padding: 8px 10px; border-radius: 12px; font-size: 11.5px; font-weight: 600;
+    color: var(--danger); background: rgba(255, 92, 122, .1); border: 1px solid rgba(255, 92, 122, .5); }
+  pre { margin: 8px 0 0; padding: 10px; max-height: 180px; overflow: auto; font-size: 10.5px; line-height: 1.35; color: var(--text); background: #0e121b; border: 1px solid var(--line); border-radius: 12px; white-space: pre-wrap; }
+  pre[hidden], button[hidden] { display: none; }
+  #warn[hidden] { display: none; }
+</style>
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="">
+    <div class="title">
+      <h1>WA Web Privacy</h1>
+      <span>Extensão <span id="state">Ativa</span> · Alt+H</span>
+    </div>
+    <button id="power" aria-pressed="true" title="Ligar / desligar a extensão (Alt+H)">
+      <svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>
+    </button>
+  </header>
+
+  <div id="opts">
+    <section class="card">
+      <h2>O que ocultar</h2>
+      <label class="row">Mensagens <input type="checkbox" data-key="messages"><span class="sw"></span></label>
+      <label class="row">Nomes dos contatos <input type="checkbox" data-key="contacts"><span class="sw"></span></label>
+      <label class="row">Prévia da última mensagem <input type="checkbox" data-key="previews"><span class="sw"></span></label>
+      <label class="row">Fotos de perfil <input type="checkbox" data-key="avatars"><span class="sw"></span></label>
+      <label class="row">Imagens e vídeos <input type="checkbox" data-key="media"><span class="sw"></span></label>
+      <label class="row">Nome no topo da conversa <input type="checkbox" data-key="header"><span class="sw"></span></label>
+    </section>
+
+    <section class="card">
+      <h2>Visualização</h2>
+      <label class="row">Revelar ao passar o mouse <input type="checkbox" data-key="hover"><span class="sw"></span></label>
+      <label class="row">Desfocar ao sair da janela <input type="checkbox" data-key="unfocus"><span class="sw"></span></label>
+      <label class="row">Intensidade
+        <span class="range"><input type="range" min="2" max="20" data-key="blur"><b id="blurVal">8px</b></span>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Privacidade (experimental)</h2>
+      <label class="row">Não aparecer online <input type="checkbox" data-key="hideOnline"><span class="sw"></span></label>
+      <label class="row">Ocultar "digitando…" <input type="checkbox" data-key="hideTyping"><span class="sw"></span></label>
+      <label class="row">Não enviar visto azul <input type="checkbox" data-key="hideRead"><span class="sw"></span></label>
+      <small>Recarregue a aba do WhatsApp ao alterar estes itens.</small>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Atualização dos seletores</h2>
+    <input type="url" data-key="selectorsUrl" placeholder="https://raw.githubusercontent.com/usuario/repo/main/selectors.json">
+    <button class="action" id="update">Atualizar agora</button>
+    <button class="action" id="diag" style="margin-top:8px">Diagnóstico desta aba</button>
+    <pre id="diagOut" hidden></pre>
+    <button class="action" id="copy" style="margin-top:8px" hidden>Copiar diagnóstico</button>
+    <small id="status"></small>
+    <div id="warn" hidden></div>
+  </section>
+
+  <script src="defaults.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
